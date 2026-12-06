@@ -13,11 +13,23 @@
         android:textStyle="bold"
         android:layout_marginBottom="8dp" />
 
-    <Button
-        android:id="@+id/importButton"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Import Script/Tool" />
+        android:orientation="horizontal">
+        <Button
+            android:id="@+id/importButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="Import File" />
+        <Button
+            android:id="@+id/githubButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="GitHub Import" />
+    </LinearLayout>
 
     <ProgressBar
         android:id="@+id/progressBar"

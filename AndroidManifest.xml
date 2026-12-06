@@ -72,6 +72,10 @@
             android:name=".ImportCenterActivity"
             android:exported="false"
             android:label="Import Center" />
+        <activity
+            android:name=".GitHubImportActivity"
+            android:exported="false"
+            android:label="GitHub Import" />
     </application>
 
 </manifest>

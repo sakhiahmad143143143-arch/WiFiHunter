@@ -37,6 +37,8 @@ public class ImportCenterActivity extends AppCompatActivity {
         progressBar = findViewById(R.id.progressBar);
         emptyText = findViewById(R.id.emptyText);
         Button importButton = findViewById(R.id.importButton);
+        Button githubButton = findViewById(R.id.githubButton);
+        githubButton.setOnClickListener(v -> startActivity(new Intent(this, GitHubImportActivity.class)));
 
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1);
         scriptList.setAdapter(adapter);
