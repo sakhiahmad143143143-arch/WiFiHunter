@@ -1,0 +1,62 @@
+<resources>
+    <string name="app_name">WiFi Hunter</string>
+    <string name="network_list_title">شبکه‌های یافت شده</string>
+    <string name="network_detail_title">جزئیات شبکه</string>
+    <string name="settings_title">تنظیمات</string>
+    
+    <!-- Main Activity -->
+    <string name="scan_button">اسکن شبکه‌های Wi-Fi</string>
+    <string name="settings_button">تنظیمات</string>
+    <string name="scan_in_progress">در حال اسکن...</string>
+    <string name="no_networks_found">هیچ شبکه‌ای یافت نشد</string>
+    <string name="hidden_network">شبکه مخفی</string>
+    <string name="permission_required">مجوز مکان برای اسکن شبکه‌ها ضروری است</string>
+    
+    <!-- Network List -->
+    <string name="signal_strength">قدرت سیگنال</string>
+    <string name="security_type">نوع امنیتی</string>
+    <string name="frequency">فرکانس</string>
+    <string name="refresh_button">بروزرسانی</string>
+    
+    <!-- Network Detail -->
+    <string name="ssid_label">نام شبکه (SSID)</string>
+    <string name="bssid_label">BSSID</string>
+    <string name="security_label">رمزنگاری</string>
+    <string name="signal_label">قدرت سیگنال</string>
+    <string name="frequency_label">فرکانس</string>
+    <string name="channel_label">کانال</string>
+    <string name="security_analysis">تحلیل امنیتی</string>
+    <string name="vulnerabilities_found">نقاط ضعف یافت شده</string>
+    <string name="no_vulnerabilities">هیچ نقطه ضعفی یافت نشد</string>
+    <string name="save_report_button">ذخیره گزارش</string>
+    <string name="test_security_button">آزمایش امنیت</string>
+    
+    <!-- Security Types -->
+    <string name="security_open">باز (Open)</string>
+    <string name="security_wep">WEP</string>
+    <string name="security_wpa">WPA</string>
+    <string name="security_wpa2">WPA2</string>
+    <string name="security_wpa3">WPA3</string>
+    <string name="security_unknown">نامشخص</string>
+    
+    <!-- Vulnerabilities -->
+    <string name="vuln_open_network">شبکه باز - ترافیک رمزگذاری نشده</string>
+    <string name="vuln_wep">WEP - رمزنگاری ضعیف و قابل شکست</string>
+    <string name="vuln_wpa_tkip">WPA/TKIP - پروتکل قدیمی و ضعیف</string>
+    <string name="vuln_wps_enabled">WPS فعال - قابل حمله Brute-force</string>
+    <string name="vuln_default_ssid">SSID پیش‌فرض - احتمال استفاده از رمز پیش‌فرض</string>
+    <string name="vuln_weak_signal">سیگنال ضعیف - امکان شنود آسان‌تر</string>
+    
+    <!-- Settings -->
+    <string name="auto_scan">اسکن خودکار</string>
+    <string name="show_hidden_networks">نمایش شبکه‌های مخفی</string>
+    <string name="save_reports_auto">ذخیره خودکار گزارش‌ها</string>
+    <string name="report_storage_path">مسیر ذخیره گزارش‌ها</string>
+    
+    <!-- Messages -->
+    <string name="report_saved">گزارش با موفقیت ذخیره شد</string>
+    <string name="report_save_failed">خطا در ذخیره گزارش</string>
+    <string name="scan_complete">اسکن کامل شد</string>
+    <string name="testing_security">در حال آزمایش امنیت...</string>
+    <string name="security_test_complete">آزمایش امنیت کامل شد</string>
+</resources>
