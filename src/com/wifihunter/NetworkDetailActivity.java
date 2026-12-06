@@ -169,7 +169,9 @@ public class NetworkDetailActivity extends AppCompatActivity {
             java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
             String line;
             while ((line = r.readLine()) != null) output.append(line).append("\n");
-            boolean finished = p.waitFor(30, java.util.concurrent.TimeUnit.SECONDS);
+            FullAccessLabMode fullAccess = new FullAccessLabMode(this);
+            int timeout = fullAccess.isEnabled() ? 120 : 30;
+            boolean finished = p.waitFor(timeout, java.util.concurrent.TimeUnit.SECONDS);
             if (!finished) {
                 p.destroyForcibly();
                 output.append("\n[Timed out after 30s - process killed]\n");
