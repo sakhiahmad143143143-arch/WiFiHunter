@@ -137,8 +137,13 @@ public class NetworkDetailActivity extends AppCompatActivity {
                 try {
                     com.chaquo.python.Python py = com.chaquo.python.Python.getInstance();
                     String code = new String(java.nio.file.Files.readAllBytes(f.toPath()));
-                    com.chaquo.python.PyObject result = py.exec(code);
-                    output.append(result.toString()).append("\n");
+                    com.chaquo.python.PyObject io = py.getModule("io");
+                    com.chaquo.python.PyObject stringIO = io.callAttr("StringIO");
+                    com.chaquo.python.PyObject sys = py.getModule("sys");
+                    sys.put("stdout", stringIO);
+                    sys.put("stderr", stringIO);
+                    py.getModule("builtins").callAttr("exec", code);
+                    output.append(stringIO.callAttr("getvalue").toString()).append("\n");
                 } catch (Exception e) {
                     output.append("Chaquopy error: ").append(e.getMessage()).append("\n");
                     // Fallback to system python
