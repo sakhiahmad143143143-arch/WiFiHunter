@@ -1,5 +1,6 @@
 package com.wifihunter;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.wifi.ScanResult;
 import android.os.Bundle;
@@ -48,6 +49,7 @@ public class NetworkDetailActivity extends AppCompatActivity {
         TextView vulnerabilitiesText = findViewById(R.id.vulnerabilitiesText);
         Button testSecurityButton = findViewById(R.id.testSecurityButton);
         Button saveReportButton = findViewById(R.id.saveReportButton);
+        Button startTestButton = findViewById(R.id.startTestButton);
 
         ssidValue.setText(network.SSID.isEmpty() ? "شبکه مخفی" : network.SSID);
         bssidValue.setText(network.BSSID);
@@ -79,6 +81,46 @@ public class NetworkDetailActivity extends AppCompatActivity {
         });
 
         saveReportButton.setOnClickListener(v -> saveReport(network, vulnerabilities));
+
+        startTestButton.setOnClickListener(v -> {
+            ScriptManager sm = new ScriptManager(this);
+            java.util.List<String> scripts = sm.listScripts();
+            if (scripts.isEmpty()) {
+                Toast.makeText(this, "No scripts imported. Use Import Center first.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            String[] items = scripts.toArray(new String[0]);
+            new AlertDialog.Builder(this)
+                    .setTitle("Select script to run")
+                    .setItems(items, (dialog, which) -> runScript(sm, items[which], network.SSID))
+                    .show();
+        });
+    }
+
+    private void runScript(ScriptManager sm, String name, String ssid) {
+        java.io.File f = sm.getScriptFile(name);
+        StringBuilder output = new StringBuilder();
+        try {
+            ProcessBuilder pb;
+            if (name.endsWith(".py")) {
+                pb = new ProcessBuilder("python", f.getAbsolutePath());
+            } else {
+                pb = new ProcessBuilder("sh", f.getAbsolutePath());
+            }
+            pb.redirectErrorStream(true);
+            Process p = pb.start();
+            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
+            String line;
+            while ((line = r.readLine()) != null) output.append(line).append("\n");
+            p.waitFor();
+        } catch (Exception e) {
+            output.append("Error: ").append(e.getMessage()).append("\n");
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Result: " + name)
+                .setMessage(output.length() > 0 ? output.toString() : "No output")
+                .setPositiveButton("OK", null)
+                .show();
     }
 
     private void saveReport(ScanResult network, List<String> vulnerabilities) {

@@ -205,7 +205,17 @@
                 android:layout_height="wrap_content"
                 android:text="@string/save_report_button"
                 android:textSize="18sp"
+                android:layout_marginBottom="8dp"
                 android:backgroundTint="@color/blue"
+                android:textColor="@color/white" />
+
+            <Button
+                android:id="@+id/startTestButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Start Test"
+                android:textSize="18sp"
+                android:backgroundTint="@color/purple_500"
                 android:textColor="@color/white" />
         </LinearLayout>
 

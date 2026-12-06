@@ -68,6 +68,10 @@
             android:name=".VulnerabilityReportActivity"
             android:exported="false"
             android:label="@string/mod_vuln_reports" />
+        <activity
+            android:name=".ImportCenterActivity"
+            android:exported="false"
+            android:label="Import Center" />
     </application>
 
 </manifest>
