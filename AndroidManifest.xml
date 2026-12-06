@@ -36,6 +36,38 @@
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title" />
+        <activity
+            android:name=".PenetrationTestingActivity"
+            android:exported="false"
+            android:label="@string/pentest_title" />
+        <activity
+            android:name=".WpsAuditActivity"
+            android:exported="false"
+            android:label="@string/mod_wps_audit" />
+        <activity
+            android:name=".PasswordStrengthActivity"
+            android:exported="false"
+            android:label="@string/mod_password_strength" />
+        <activity
+            android:name=".NetworkAuditActivity"
+            android:exported="false"
+            android:label="@string/mod_network_audit" />
+        <activity
+            android:name=".PortScannerActivity"
+            android:exported="false"
+            android:label="@string/mod_port_scanner" />
+        <activity
+            android:name=".DeviceDiscoveryActivity"
+            android:exported="false"
+            android:label="@string/mod_device_discovery" />
+        <activity
+            android:name=".RogueApActivity"
+            android:exported="false"
+            android:label="@string/mod_rogue_ap" />
+        <activity
+            android:name=".VulnerabilityReportActivity"
+            android:exported="false"
+            android:label="@string/mod_vuln_reports" />
     </application>
 
 </manifest>

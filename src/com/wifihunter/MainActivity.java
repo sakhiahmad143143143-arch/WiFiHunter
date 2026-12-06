@@ -24,6 +24,7 @@ public class MainActivity extends AppCompatActivity {
 
     private Button scanButton;
     private Button settingsButton;
+    private Button pentestButton;
     private ProgressBar progressBar;
     private TextView statusText;
     private WifiManager wifiManager;
@@ -36,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
         // Initialize views
         scanButton = findViewById(R.id.scanButton);
         settingsButton = findViewById(R.id.settingsButton);
+        pentestButton = findViewById(R.id.pentestButton);
         progressBar = findViewById(R.id.progressBar);
         statusText = findViewById(R.id.statusText);
 
@@ -58,6 +60,11 @@ public class MainActivity extends AppCompatActivity {
 
         settingsButton.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, SettingsActivity.class);
+            startActivity(intent);
+        });
+
+        pentestButton.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, PenetrationTestingActivity.class);
             startActivity(intent);
         });
     }

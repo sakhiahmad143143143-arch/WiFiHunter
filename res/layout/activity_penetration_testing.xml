@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/pentest_title"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/pentest_notice"
+            android:textSize="12sp"
+            android:layout_marginBottom="16dp" />
+
+        <Button android:id="@+id/btnWpsAudit" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/mod_wps_audit" android:layout_marginBottom="8dp" />
+        <Button android:id="@+id/btnPasswordStrength" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/mod_password_strength" android:layout_marginBottom="8dp" />
+        <Button android:id="@+id/btnNetworkAudit" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/mod_network_audit" android:layout_marginBottom="8dp" />
+        <Button android:id="@+id/btnPortScanner" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/mod_port_scanner" android:layout_marginBottom="8dp" />
+        <Button android:id="@+id/btnDeviceDiscovery" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/mod_device_discovery" android:layout_marginBottom="8dp" />
+        <Button android:id="@+id/btnRogueAp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/mod_rogue_ap" android:layout_marginBottom="8dp" />
+        <Button android:id="@+id/btnVulnReports" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/mod_vuln_reports" android:layout_marginBottom="8dp" />
+
+    </LinearLayout>
+</ScrollView>

@@ -7,6 +7,7 @@
     <!-- Main Activity -->
     <string name="scan_button">اسکن شبکه‌های Wi-Fi</string>
     <string name="settings_button">تنظیمات</string>
+    <string name="pentest_button">Penetration Testing</string>
     <string name="scan_in_progress">در حال اسکن...</string>
     <string name="no_networks_found">هیچ شبکه‌ای یافت نشد</string>
     <string name="hidden_network">شبکه مخفی</string>
@@ -53,6 +54,22 @@
     <string name="save_reports_auto">ذخیره خودکار گزارش‌ها</string>
     <string name="report_storage_path">مسیر ذخیره گزارش‌ها</string>
     
+    <!-- Penetration Testing -->
+    <string name="pentest_title">Penetration Testing</string>
+    <string name="pentest_notice">All tests are limited to networks you own or are authorized to test. No password cracking or unauthorized access.</string>
+    <string name="mod_wps_audit">WPS Security Audit</string>
+    <string name="mod_password_strength">WiFi Password Strength Analyzer</string>
+    <string name="mod_network_audit">Network Security Audit</string>
+    <string name="mod_port_scanner">Authorized Router Port Scanner</string>
+    <string name="mod_device_discovery">Connected Device Discovery</string>
+    <string name="mod_rogue_ap">Rogue Access Point Detection</string>
+    <string name="mod_vuln_reports">Detailed Vulnerability Reports</string>
+    <string name="run_audit">Run</string>
+    <string name="password_hint">Enter password to analyze</string>
+    <string name="analyze_button">Analyze</string>
+    <string name="ip_hint">Router IP (e.g. 192.168.1.1)</string>
+    <string name="scan_ports">Scan Ports</string>
+
     <!-- Messages -->
     <string name="report_saved">گزارش با موفقیت ذخیره شد</string>
     <string name="report_save_failed">خطا در ذخیره گزارش</string>

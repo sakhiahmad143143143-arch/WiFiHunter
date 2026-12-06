@@ -34,7 +34,17 @@
         android:text="@string/settings_button"
         android:textSize="18sp"
         android:backgroundTint="@color/teal_200"
-        android:textColor="@color/black" />
+        android:textColor="@color/black"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/pentestButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/pentest_button"
+        android:textSize="18sp"
+        android:backgroundTint="@color/purple_500"
+        android:textColor="@color/white" />
 
     <ProgressBar
         android:id="@+id/progressBar"
