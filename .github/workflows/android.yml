@@ -27,12 +27,19 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: '8.9'
 
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
 
+      - name: Rename APK
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          cp "$APK" "WiFi-Hunter-Pro.apk"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: wifihunter-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: WiFi-Hunter-Pro
+          path: WiFi-Hunter-Pro.apk

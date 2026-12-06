@@ -27,7 +27,9 @@ public class MainActivity extends AppCompatActivity {
     private Button pentestButton;
     private Button importButton;
     private Button labModeButton;
+    private Button fullAccessButton;
     private EducationalLabMode labMode;
+    private FullAccessLabMode fullAccess;
     private ProgressBar progressBar;
     private TextView statusText;
     private WifiManager wifiManager;
@@ -43,8 +45,11 @@ public class MainActivity extends AppCompatActivity {
         pentestButton = findViewById(R.id.pentestButton);
         importButton = findViewById(R.id.importButton);
         labModeButton = findViewById(R.id.labModeButton);
+        fullAccessButton = findViewById(R.id.fullAccessButton);
         labMode = new EducationalLabMode(this);
+        fullAccess = new FullAccessLabMode(this);
         updateLabModeButton();
+        updateFullAccessButton();
         progressBar = findViewById(R.id.progressBar);
         statusText = findViewById(R.id.statusText);
 
@@ -83,6 +88,11 @@ public class MainActivity extends AppCompatActivity {
         labModeButton.setOnClickListener(v -> {
             labMode.setEnabled(!labMode.isEnabled());
             updateLabModeButton();
+        });
+
+        fullAccessButton.setOnClickListener(v -> {
+            fullAccess.setEnabled(!fullAccess.isEnabled());
+            updateFullAccessButton();
         });
     }
 
@@ -147,6 +157,14 @@ public class MainActivity extends AppCompatActivity {
             labModeButton.setText("Educational Lab Mode: ON");
         } else {
             labModeButton.setText("Educational Lab Mode: OFF");
+        }
+    }
+
+    private void updateFullAccessButton() {
+        if (fullAccess.isEnabled()) {
+            fullAccessButton.setText("Full Access Lab Mode: ON");
+        } else {
+            fullAccessButton.setText("Full Access Lab Mode: OFF");
         }
     }
 

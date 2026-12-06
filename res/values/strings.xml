@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">WiFi Hunter</string>
+    <string name="app_name">WiFi Hunter Pro</string>
     <string name="network_list_title">شبکه‌های یافت شده</string>
     <string name="network_detail_title">جزئیات شبکه</string>
     <string name="settings_title">تنظیمات</string>
