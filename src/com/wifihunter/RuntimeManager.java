@@ -13,11 +13,24 @@ public class RuntimeManager {
 
     public boolean isPythonAvailable() {
         try {
+            com.chaquo.python.Python.getInstance();
+            return true;
+        } catch (Exception ignored) {}
+        try {
             Process p = Runtime.getRuntime().exec("python --version");
             p.waitFor();
             return p.exitValue() == 0;
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    public String getPythonVersion() {
+        try {
+            com.chaquo.python.Python py = com.chaquo.python.Python.getInstance();
+            return py.getModule("sys").get("version").toString();
+        } catch (Exception e) {
+            return "unavailable";
         }
     }
 

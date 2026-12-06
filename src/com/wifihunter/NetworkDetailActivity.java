@@ -134,12 +134,27 @@ public class NetworkDetailActivity extends AppCompatActivity {
         try {
             ProcessBuilder pb;
             if (name.endsWith(".py")) {
-                if (!rm.isPythonAvailable()) {
-                    output.append("Python runtime not available on this device.\nInstall Termux or Chaquopy to enable Python execution.\n");
-                    callback.accept(output.toString());
-                    return;
+                try {
+                    com.chaquo.python.Python py = com.chaquo.python.Python.getInstance();
+                    String code = new String(java.nio.file.Files.readAllBytes(f.toPath()));
+                    com.chaquo.python.PyObject result = py.exec(code);
+                    output.append(result.toString()).append("\n");
+                } catch (Exception e) {
+                    output.append("Chaquopy error: ").append(e.getMessage()).append("\n");
+                    // Fallback to system python
+                    if (rm.isPythonAvailable()) {
+                        pb = new ProcessBuilder("python", f.getAbsolutePath());
+                        pb.directory(getFilesDir());
+                        pb.redirectErrorStream(true);
+                        Process p = pb.start();
+                        java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
+                        String line;
+                        while ((line = r.readLine()) != null) output.append(line).append("\n");
+                        p.waitFor();
+                    }
                 }
-                pb = new ProcessBuilder("python", f.getAbsolutePath());
+                callback.accept(output.toString());
+                return;
             } else {
                 if (!rm.isShellAvailable()) {
                     output.append("Shell runtime not available.\n");
