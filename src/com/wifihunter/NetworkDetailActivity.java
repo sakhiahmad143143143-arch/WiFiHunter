@@ -99,26 +99,76 @@ public class NetworkDetailActivity extends AppCompatActivity {
 
     private void runScript(ScriptManager sm, String name, String ssid) {
         java.io.File f = sm.getScriptFile(name);
+        PermissionManager pm = new PermissionManager(this);
+
+        // Safety check
+        ScriptSafetyChecker.SafetyResult safety = ScriptSafetyChecker.check(f);
+        if (!safety.safe || safety.riskLevel.equals("CRITICAL") || safety.riskLevel.equals("HIGH")) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Blocked: " + name)
+                    .setMessage("Script failed safety check (Risk: " + safety.riskLevel + ").\n\nWarnings:\n" + String.join("\n", safety.warnings) + "\n\nExecution blocked for safety.")
+                    .setPositiveButton("OK", null)
+                    .show();
+            return;
+        }
+
+        if (!pm.isTrusted(name)) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Permission required")
+                    .setMessage("Script '" + name + "' is not trusted. Trust it to run?")
+                    .setPositiveButton("Trust & Run", (d, w) -> {
+                        pm.setTrusted(name, true);
+                        executeScript(f, name, output -> showResult(name, output));
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+            return;
+        }
+
+        executeScript(f, name, output -> showResult(name, output));
+    }
+
+    private void executeScript(java.io.File f, String name, java.util.function.Consumer<String> callback) {
         StringBuilder output = new StringBuilder();
+        RuntimeManager rm = new RuntimeManager(this);
         try {
             ProcessBuilder pb;
             if (name.endsWith(".py")) {
+                if (!rm.isPythonAvailable()) {
+                    output.append("Python runtime not available on this device.\nInstall Termux or Chaquopy to enable Python execution.\n");
+                    callback.accept(output.toString());
+                    return;
+                }
                 pb = new ProcessBuilder("python", f.getAbsolutePath());
             } else {
+                if (!rm.isShellAvailable()) {
+                    output.append("Shell runtime not available.\n");
+                    callback.accept(output.toString());
+                    return;
+                }
                 pb = new ProcessBuilder("sh", f.getAbsolutePath());
             }
+            pb.directory(getFilesDir());
             pb.redirectErrorStream(true);
             Process p = pb.start();
             java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
             String line;
             while ((line = r.readLine()) != null) output.append(line).append("\n");
-            p.waitFor();
+            boolean finished = p.waitFor(30, java.util.concurrent.TimeUnit.SECONDS);
+            if (!finished) {
+                p.destroyForcibly();
+                output.append("\n[Timed out after 30s - process killed]\n");
+            }
         } catch (Exception e) {
             output.append("Error: ").append(e.getMessage()).append("\n");
         }
+        callback.accept(output.toString());
+    }
+
+    private void showResult(String name, String output) {
         new AlertDialog.Builder(this)
                 .setTitle("Result: " + name)
-                .setMessage(output.length() > 0 ? output.toString() : "No output")
+                .setMessage(output.length() > 0 ? output : "No output")
                 .setPositiveButton("OK", null)
                 .show();
     }
