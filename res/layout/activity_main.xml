@@ -54,7 +54,17 @@
         android:text="Import Center"
         android:textSize="18sp"
         android:backgroundTint="@color/teal_200"
-        android:textColor="@color/black" />
+        android:textColor="@color/black"
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/labModeButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Educational Lab Mode: OFF"
+        android:textSize="14sp"
+        android:backgroundTint="@color/gray_dark"
+        android:textColor="@color/white" />
 
     <ProgressBar
         android:id="@+id/progressBar"

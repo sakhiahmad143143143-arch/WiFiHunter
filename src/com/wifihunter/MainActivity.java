@@ -26,6 +26,8 @@ public class MainActivity extends AppCompatActivity {
     private Button settingsButton;
     private Button pentestButton;
     private Button importButton;
+    private Button labModeButton;
+    private EducationalLabMode labMode;
     private ProgressBar progressBar;
     private TextView statusText;
     private WifiManager wifiManager;
@@ -40,6 +42,9 @@ public class MainActivity extends AppCompatActivity {
         settingsButton = findViewById(R.id.settingsButton);
         pentestButton = findViewById(R.id.pentestButton);
         importButton = findViewById(R.id.importButton);
+        labModeButton = findViewById(R.id.labModeButton);
+        labMode = new EducationalLabMode(this);
+        updateLabModeButton();
         progressBar = findViewById(R.id.progressBar);
         statusText = findViewById(R.id.statusText);
 
@@ -73,6 +78,11 @@ public class MainActivity extends AppCompatActivity {
         importButton.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, ImportCenterActivity.class);
             startActivity(intent);
+        });
+
+        labModeButton.setOnClickListener(v -> {
+            labMode.setEnabled(!labMode.isEnabled());
+            updateLabModeButton();
         });
     }
 
@@ -129,6 +139,14 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 Toast.makeText(this, getString(R.string.permission_required), Toast.LENGTH_LONG).show();
             }
+        }
+    }
+
+    private void updateLabModeButton() {
+        if (labMode.isEnabled()) {
+            labModeButton.setText("Educational Lab Mode: ON");
+        } else {
+            labModeButton.setText("Educational Lab Mode: OFF");
         }
     }
 
