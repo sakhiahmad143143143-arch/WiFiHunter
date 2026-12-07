@@ -135,62 +135,122 @@ public class NetworkDetailActivity extends AppCompatActivity {
     }
 
     private void executeScript(java.io.File f, String name, java.util.function.Consumer<String> callback) {
-        StringBuilder output = new StringBuilder();
+        if (!f.exists()) {
+            callback.accept("Error: File does not exist: " + f.getAbsolutePath());
+            return;
+        }
+
         RuntimeManager rm = new RuntimeManager(this);
-        try {
-            ProcessBuilder pb;
-            if (name.endsWith(".py")) {
+
+        if (name.endsWith(".py")) {
+            // Run Python in background thread
+            new Thread(() -> {
+                StringBuilder output = new StringBuilder();
                 try {
-                    com.chaquo.python.Python py = com.chaquo.python.Python.getInstance();
-                    String code = new String(java.nio.file.Files.readAllBytes(f.toPath()));
+                    // Ensure Chaquopy is started
+                    com.chaquo.python.Python py;
+                    try {
+                        py = com.chaquo.python.Python.getInstance();
+                    } catch (Exception e) {
+                        // Try to start
+                        com.chaquo.python.android.Python.start(new com.chaquo.python.android.Python.Platform(getApplicationContext()));
+                        py = com.chaquo.python.Python.getInstance();
+                    }
+
+                    String code = new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+                    if (code.trim().isEmpty()) {
+                        output.append("Script is empty.\n");
+                        callback.accept(output.toString());
+                        return;
+                    }
+
+                    // Reset stdout/stderr
                     com.chaquo.python.PyObject io = py.getModule("io");
                     com.chaquo.python.PyObject stringIO = io.callAttr("StringIO");
                     com.chaquo.python.PyObject sys = py.getModule("sys");
                     sys.put("stdout", stringIO);
                     sys.put("stderr", stringIO);
-                    py.getModule("builtins").callAttr("exec", code);
-                    output.append(stringIO.callAttr("getvalue").toString()).append("\n");
+
+                    try {
+                        py.getModule("builtins").callAttr("exec", code);
+                    } catch (Exception execEx) {
+                        // Capture full traceback
+                        com.chaquo.python.PyObject traceback = py.getModule("traceback");
+                        com.chaquo.python.PyObject sysMod = py.getModule("sys");
+                        com.chaquo.python.PyObject excInfo = sysMod.callAttr("exc_info");
+                        try {
+                            output.append(traceback.callAttr("format_exception", excInfo.get(0), excInfo.get(1), excInfo.get(2)).toString());
+                        } catch (Exception te) {
+                            output.append("Error: ").append(execEx.toString()).append("\n");
+                        }
+                    }
+
+                    String captured = stringIO.callAttr("getvalue").toString();
+                    if (!captured.isEmpty()) {
+                        output.append(captured);
+                    }
+                    if (output.length() == 0) {
+                        output.append("(No output)\n");
+                    }
+
+                    // Restore stdout/stderr
+                    sys.put("stdout", py.getModule("sys").get("stdout"));
+                    sys.put("stderr", py.getModule("sys").get("stderr"));
+
                 } catch (Exception e) {
-                    output.append("Chaquopy error: ").append(e.getMessage()).append("\n");
+                    output.append("Chaquopy error: ").append(e.toString()).append("\n");
                     // Fallback to system python
                     if (rm.isPythonAvailable()) {
-                        pb = new ProcessBuilder("python", f.getAbsolutePath());
-                        pb.directory(getFilesDir());
-                        pb.redirectErrorStream(true);
-                        Process p = pb.start();
-                        java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
-                        String line;
-                        while ((line = r.readLine()) != null) output.append(line).append("\n");
-                        p.waitFor();
+                        try {
+                            ProcessBuilder pb = new ProcessBuilder("python", f.getAbsolutePath());
+                            pb.directory(getFilesDir());
+                            pb.redirectErrorStream(true);
+                            Process p = pb.start();
+                            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
+                            String line;
+                            while ((line = r.readLine()) != null) output.append(line).append("\n");
+                            p.waitFor(30, java.util.concurrent.TimeUnit.SECONDS);
+                        } catch (Exception e2) {
+                            output.append("Fallback error: ").append(e2.getMessage()).append("\n");
+                        }
                     }
                 }
                 callback.accept(output.toString());
-                return;
-            } else {
-                if (!rm.isShellAvailable()) {
-                    output.append("Shell runtime not available.\n");
-                    callback.accept(output.toString());
-                    return;
+            }).start();
+            return;
+        } else {
+            // Shell execution in background thread
+            new Thread(() -> {
+                StringBuilder output = new StringBuilder();
+                try {
+                    if (!rm.isShellAvailable()) {
+                        output.append("Shell runtime not available.\n");
+                        callback.accept(output.toString());
+                        return;
+                    }
+                    ProcessBuilder pb = new ProcessBuilder("sh", f.getAbsolutePath());
+                    pb.directory(getFilesDir());
+                    pb.redirectErrorStream(true);
+                    Process p = pb.start();
+                    java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
+                    String line;
+                    while ((line = r.readLine()) != null) output.append(line).append("\n");
+                    FullAccessLabMode fullAccess = new FullAccessLabMode(this);
+                    int timeout = fullAccess.isEnabled() ? 120 : 30;
+                    boolean finished = p.waitFor(timeout, java.util.concurrent.TimeUnit.SECONDS);
+                    if (!finished) {
+                        p.destroyForcibly();
+                        output.append("\n[Timed out - process killed]\n");
+                    }
+                    if (output.length() == 0) {
+                        output.append("(No output)\n");
+                    }
+                } catch (Exception e) {
+                    output.append("Error: ").append(e.getMessage()).append("\n");
                 }
-                pb = new ProcessBuilder("sh", f.getAbsolutePath());
-            }
-            pb.directory(getFilesDir());
-            pb.redirectErrorStream(true);
-            Process p = pb.start();
-            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
-            String line;
-            while ((line = r.readLine()) != null) output.append(line).append("\n");
-            FullAccessLabMode fullAccess = new FullAccessLabMode(this);
-            int timeout = fullAccess.isEnabled() ? 120 : 30;
-            boolean finished = p.waitFor(timeout, java.util.concurrent.TimeUnit.SECONDS);
-            if (!finished) {
-                p.destroyForcibly();
-                output.append("\n[Timed out after 30s - process killed]\n");
-            }
-        } catch (Exception e) {
-            output.append("Error: ").append(e.getMessage()).append("\n");
+                callback.accept(output.toString());
+            }).start();
         }
-        callback.accept(output.toString());
     }
 
     private void showResult(String name, String output) {
