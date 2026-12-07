@@ -148,14 +148,7 @@ public class NetworkDetailActivity extends AppCompatActivity {
                 StringBuilder output = new StringBuilder();
                 try {
                     // Ensure Chaquopy is started
-                    com.chaquo.python.Python py;
-                    try {
-                        py = com.chaquo.python.Python.getInstance();
-                    } catch (Exception e) {
-                        // Try to start
-                        com.chaquo.python.android.Python.start(new com.chaquo.python.android.Python.Platform(getApplicationContext()));
-                        py = com.chaquo.python.Python.getInstance();
-                    }
+                    com.chaquo.python.Python py = com.chaquo.python.Python.getInstance();
 
                     String code = new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8);
                     if (code.trim().isEmpty()) {
@@ -193,9 +186,8 @@ public class NetworkDetailActivity extends AppCompatActivity {
                         output.append("(No output)\n");
                     }
 
-                    // Restore stdout/stderr
-                    sys.put("stdout", py.getModule("sys").get("stdout"));
-                    sys.put("stderr", py.getModule("sys").get("stderr"));
+                    // Restore stdout/stderr to original
+                    // (Chaquopy handles this internally)
 
                 } catch (Exception e) {
                     output.append("Chaquopy error: ").append(e.toString()).append("\n");
