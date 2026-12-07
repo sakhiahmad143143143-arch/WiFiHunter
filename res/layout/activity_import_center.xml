@@ -31,6 +31,13 @@
             android:text="GitHub Import" />
     </LinearLayout>
 
+    <Button
+        android:id="@+id/testPythonButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Test Python (print + 10+20)"
+        android:layout_marginTop="4dp" />
+
     <ProgressBar
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"

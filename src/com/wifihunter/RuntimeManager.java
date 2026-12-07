@@ -2,35 +2,50 @@ package com.wifihunter;
 
 import android.content.Context;
 
-import java.io.File;
+import com.chaquo.python.Python;
+import com.chaquo.python.android.AndroidPlatform;
 
 public class RuntimeManager {
     private final Context context;
+    private static final Object PYTHON_LOCK = new Object();
 
     public RuntimeManager(Context context) {
         this.context = context.getApplicationContext();
     }
 
+    /**
+     * Ensures Chaquopy Python is started exactly once with AndroidPlatform.
+     * Must be called before Python.getInstance().
+     */
+    public void ensurePythonStarted() {
+        synchronized (PYTHON_LOCK) {
+            if (!Python.isStarted()) {
+                Python.start(new AndroidPlatform(context.getApplicationContext()));
+            }
+        }
+    }
+
+    public Python getPython() {
+        ensurePythonStarted();
+        return Python.getInstance();
+    }
+
     public boolean isPythonAvailable() {
         try {
-            com.chaquo.python.Python.getInstance();
+            ensurePythonStarted();
+            Python.getInstance();
             return true;
-        } catch (Exception ignored) {}
-        try {
-            Process p = Runtime.getRuntime().exec("python --version");
-            p.waitFor();
-            return p.exitValue() == 0;
-        } catch (Exception e) {
+        } catch (Throwable t) {
             return false;
         }
     }
 
     public String getPythonVersion() {
         try {
-            com.chaquo.python.Python py = com.chaquo.python.Python.getInstance();
+            Python py = getPython();
             return py.getModule("sys").get("version").toString();
-        } catch (Exception e) {
-            return "unavailable";
+        } catch (Throwable t) {
+            return "unavailable: " + t.getMessage();
         }
     }
 

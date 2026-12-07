@@ -153,9 +153,12 @@ public class NetworkDetailActivity extends AppCompatActivity {
             // Run Python in background thread
             new Thread(() -> {
                 StringBuilder output = new StringBuilder();
+                com.chaquo.python.PyObject oldOut = null;
+                com.chaquo.python.PyObject oldErr = null;
+                com.chaquo.python.PyObject sys = null;
                 try {
-                    // Ensure Chaquopy is started
-                    com.chaquo.python.Python py = com.chaquo.python.Python.getInstance();
+                    // Ensure Chaquopy is started once with AndroidPlatform
+                    com.chaquo.python.Python py = rm.getPython();
 
                     String code = new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8);
                     if (code.trim().isEmpty()) {
@@ -164,55 +167,53 @@ public class NetworkDetailActivity extends AppCompatActivity {
                         return;
                     }
 
-                    // Reset stdout/stderr
+                    sys = py.getModule("sys");
                     com.chaquo.python.PyObject io = py.getModule("io");
-                    com.chaquo.python.PyObject stringIO = io.callAttr("StringIO");
-                    com.chaquo.python.PyObject sys = py.getModule("sys");
-                    sys.put("stdout", stringIO);
-                    sys.put("stderr", stringIO);
+                    com.chaquo.python.PyObject buffer = io.callAttr("StringIO");
+                    oldOut = sys.get("stdout");
+                    oldErr = sys.get("stderr");
+                    sys.put("stdout", buffer);
+                    sys.put("stderr", buffer);
 
                     try {
                         py.getModule("builtins").callAttr("exec", code);
-                    } catch (Exception execEx) {
-                        // Capture full traceback
-                        com.chaquo.python.PyObject traceback = py.getModule("traceback");
-                        com.chaquo.python.PyObject sysMod = py.getModule("sys");
-                        com.chaquo.python.PyObject excInfo = sysMod.callAttr("exc_info");
+                    } catch (Throwable execEx) {
+                        // Capture Python traceback
                         try {
-                            output.append(traceback.callAttr("format_exception", excInfo.get(0), excInfo.get(1), excInfo.get(2)).toString());
-                        } catch (Exception te) {
-                            output.append("Error: ").append(execEx.toString()).append("\n");
+                            com.chaquo.python.PyObject traceback = py.getModule("traceback");
+                            String pyTrace = traceback.callAttr("format_exc").toString();
+                            if (pyTrace != null && !pyTrace.trim().isEmpty() && !"None".equals(pyTrace.trim())) {
+                                output.append(pyTrace).append("\n");
+                            } else {
+                                output.append(formatThrowable(execEx)).append("\n");
+                            }
+                        } catch (Throwable te) {
+                            output.append(formatThrowable(execEx)).append("\n");
                         }
                     }
 
-                    String captured = stringIO.callAttr("getvalue").toString();
-                    if (!captured.isEmpty()) {
+                    String captured = buffer.callAttr("getvalue").toString();
+                    if (captured != null && !captured.isEmpty()) {
                         output.append(captured);
                     }
                     if (output.length() == 0) {
                         output.append("(No output)\n");
                     }
 
-                    // Restore stdout/stderr to original
-                    // (Chaquopy handles this internally)
-
-                } catch (Exception e) {
-                    output.append("Chaquopy error: ").append(e.toString()).append("\n");
-                    // Fallback to system python
-                    if (rm.isPythonAvailable()) {
-                        try {
-                            ProcessBuilder pb = new ProcessBuilder("python", f.getAbsolutePath());
-                            pb.directory(getFilesDir());
-                            pb.redirectErrorStream(true);
-                            Process p = pb.start();
-                            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
-                            String line;
-                            while ((line = r.readLine()) != null) output.append(line).append("\n");
-                            p.waitFor(30, java.util.concurrent.TimeUnit.SECONDS);
-                        } catch (Exception e2) {
-                            output.append("Fallback error: ").append(e2.getMessage()).append("\n");
+                } catch (Throwable e) {
+                    // Real Chaquopy/runtime initialization error with full details
+                    output.append("=== Chaquopy Error ===\n");
+                    output.append(formatThrowable(e));
+                    output.append("\nFile: ").append(f.getAbsolutePath()).append("\n");
+                    output.append("Script: ").append(name).append("\n");
+                } finally {
+                    // Restore stdout/stderr
+                    try {
+                        if (sys != null) {
+                            if (oldOut != null) sys.put("stdout", oldOut);
+                            if (oldErr != null) sys.put("stderr", oldErr);
                         }
-                    }
+                    } catch (Throwable ignored) {}
                 }
                 runOnUiThread(() -> callback.accept(output.toString()));
             }).start();
@@ -259,6 +260,24 @@ public class NetworkDetailActivity extends AppCompatActivity {
                 .setMessage(output.length() > 0 ? output : "No output")
                 .setPositiveButton("OK", null)
                 .show();
+    }
+
+    private static String formatThrowable(Throwable t) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(t.getClass().getName()).append(": ").append(t.getMessage()).append("\n");
+        for (StackTraceElement el : t.getStackTrace()) {
+            sb.append("    at ").append(el.toString()).append("\n");
+            // Highlight our app frames
+            if (el.getClassName().contains("com.wifihunter")) {
+                sb.append("      ^^ ").append(el.getFileName()).append(":").append(el.getLineNumber()).append("\n");
+            }
+        }
+        Throwable cause = t.getCause();
+        if (cause != null && cause != t) {
+            sb.append("Caused by: ");
+            sb.append(formatThrowable(cause));
+        }
+        return sb.toString();
     }
 
     private void saveReport(ScanResult network, List<String> vulnerabilities) {
