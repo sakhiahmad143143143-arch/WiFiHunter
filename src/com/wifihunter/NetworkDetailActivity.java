@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class NetworkDetailActivity extends AppCompatActivity {
+    private volatile boolean isRunning = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -98,6 +99,11 @@ public class NetworkDetailActivity extends AppCompatActivity {
     }
 
     private void runScript(ScriptManager sm, String name, String ssid) {
+        if (isRunning) {
+            Toast.makeText(this, "A script is already running. Please wait.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        isRunning = true;
         java.io.File f = sm.getScriptFile(name);
         PermissionManager pm = new PermissionManager(this);
 
@@ -105,6 +111,7 @@ public class NetworkDetailActivity extends AppCompatActivity {
         ScriptSafetyChecker.SafetyResult safety = ScriptSafetyChecker.check(f);
 
         if (safety.riskLevel.equals("CRITICAL")) {
+            isRunning = false;
             new AlertDialog.Builder(this)
                     .setTitle("Blocked: " + name)
                     .setMessage("Script blocked (Risk: CRITICAL).\n\nWarnings:\n" + String.join("\n", safety.warnings) + "\n\nExecution blocked for safety.")
@@ -130,13 +137,13 @@ public class NetworkDetailActivity extends AppCompatActivity {
                 .setTitle("Confirm execution")
                 .setMessage(finalMsg)
                 .setPositiveButton("Run", (d, w) -> executeScript(f, name, output -> showResult(name, output)))
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton("Cancel", (d, w) -> isRunning = false)
                 .show();
     }
 
     private void executeScript(java.io.File f, String name, java.util.function.Consumer<String> callback) {
         if (!f.exists()) {
-            callback.accept("Error: File does not exist: " + f.getAbsolutePath());
+            runOnUiThread(() -> callback.accept("Error: File does not exist: " + f.getAbsolutePath()));
             return;
         }
 
@@ -153,7 +160,7 @@ public class NetworkDetailActivity extends AppCompatActivity {
                     String code = new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8);
                     if (code.trim().isEmpty()) {
                         output.append("Script is empty.\n");
-                        callback.accept(output.toString());
+                        runOnUiThread(() -> callback.accept(output.toString()));
                         return;
                     }
 
@@ -207,7 +214,7 @@ public class NetworkDetailActivity extends AppCompatActivity {
                         }
                     }
                 }
-                callback.accept(output.toString());
+                runOnUiThread(() -> callback.accept(output.toString()));
             }).start();
             return;
         } else {
@@ -217,7 +224,7 @@ public class NetworkDetailActivity extends AppCompatActivity {
                 try {
                     if (!rm.isShellAvailable()) {
                         output.append("Shell runtime not available.\n");
-                        callback.accept(output.toString());
+                        runOnUiThread(() -> callback.accept(output.toString()));
                         return;
                     }
                     ProcessBuilder pb = new ProcessBuilder("sh", f.getAbsolutePath());
@@ -240,12 +247,13 @@ public class NetworkDetailActivity extends AppCompatActivity {
                 } catch (Exception e) {
                     output.append("Error: ").append(e.getMessage()).append("\n");
                 }
-                callback.accept(output.toString());
+                runOnUiThread(() -> callback.accept(output.toString()));
             }).start();
         }
     }
 
     private void showResult(String name, String output) {
+        isRunning = false;
         new AlertDialog.Builder(this)
                 .setTitle("Result: " + name)
                 .setMessage(output.length() > 0 ? output : "No output")
