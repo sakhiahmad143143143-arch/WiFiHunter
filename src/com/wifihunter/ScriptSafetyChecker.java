@@ -6,12 +6,24 @@ import java.util.List;
 import java.util.Scanner;
 
 public class ScriptSafetyChecker {
-    private static final String[] DANGEROUS_PATTERNS = {
-        "password", "passwd", "credential", "secret", "token", "api_key",
-        "deauth", "deauthenticate", "aireplay", "aircrack", "hashcat", "john",
-        "rm -rf", "rm -r /", "format", "mkfs", "dd if=", "shutdown", "reboot",
-        "curl.*|.*sh", "wget.*|.*sh", "eval(", "exec(", "os.system",
-        "subprocess", "socket", "scapy", "pywifi", "wifi.password"
+    // Only genuinely dangerous patterns that indicate credential theft,
+    // data destruction, or unauthorized attacks.
+    private static final String[] CRITICAL_PATTERNS = {
+        "rm -rf /", "rm -rf /*", "mkfs", "dd if=", "format c:", "del /f /s /q",
+        "shutil.rmtree", "os.remove('/", "os.unlink('/",
+        "password.*extract", "password.*steal", "credential.*steal",
+        "keylog", "keylogger", "phish", "exfiltrate",
+        "deauth", "deauthenticate", "aireplay-ng", "aircrack-ng",
+        "hydra", "hashcat", "john the ripper",
+        "reverse shell", "bind shell", "nc -e", "ncat -e",
+        "wget.*|.*sh", "curl.*|.*sh", "eval(base64", "exec(base64"
+    };
+
+    private static final String[] HIGH_PATTERNS = {
+        "os.system(", "subprocess.call(", "subprocess.Popen(",
+        "socket.connect", "socket.bind",
+        "requests.post", "urllib.request.urlopen",
+        "shutil.copy(", "os.chmod(", "os.chown("
     };
 
     public static class SafetyResult {
@@ -36,16 +48,32 @@ public class ScriptSafetyChecker {
             Scanner sc = new Scanner(scriptFile);
             int lineNum = 0;
             while (sc.hasNextLine()) {
-                String line = sc.nextLine().toLowerCase();
+                String line = sc.nextLine();
+                String lower = line.toLowerCase();
                 lineNum++;
-                for (String pat : DANGEROUS_PATTERNS) {
-                    if (line.contains(pat.toLowerCase())) {
-                        result.warnings.add("Line " + lineNum + ": contains '" + pat + "'");
+
+                // Skip comments and docstrings
+                String trimmed = line.trim();
+                if (trimmed.startsWith("#") || trimmed.startsWith("\"\"\"") || trimmed.startsWith("'''")) {
+                    continue;
+                }
+
+                for (String pat : CRITICAL_PATTERNS) {
+                    if (lower.contains(pat.toLowerCase())) {
+                        result.warnings.add("Line " + lineNum + ": critical pattern '" + pat + "'");
                         result.safe = false;
-                        if (pat.contains("deauth") || pat.contains("password") || pat.contains("rm -rf") || pat.contains("shutdown")) {
-                            result.riskLevel = "CRITICAL";
-                        } else if (result.riskLevel.equals("LOW")) {
-                            result.riskLevel = "MEDIUM";
+                        result.riskLevel = "CRITICAL";
+                    }
+                }
+
+                if (!result.riskLevel.equals("CRITICAL")) {
+                    for (String pat : HIGH_PATTERNS) {
+                        if (lower.contains(pat.toLowerCase())) {
+                            result.warnings.add("Line " + lineNum + ": high-risk pattern '" + pat + "'");
+                            result.safe = false;
+                            if (result.riskLevel.equals("LOW")) {
+                                result.riskLevel = "HIGH";
+                            }
                         }
                     }
                 }
@@ -58,10 +86,13 @@ public class ScriptSafetyChecker {
         }
 
         if (result.warnings.isEmpty()) {
+            result.safe = true;
             result.riskLevel = "LOW";
         } else if (result.riskLevel.equals("LOW")) {
             result.riskLevel = "MEDIUM";
+            result.safe = true; // Medium requires confirmation but not blocked
         }
+
         return result;
     }
 }

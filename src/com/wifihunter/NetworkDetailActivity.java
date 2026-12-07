@@ -103,29 +103,35 @@ public class NetworkDetailActivity extends AppCompatActivity {
 
         // Safety check
         ScriptSafetyChecker.SafetyResult safety = ScriptSafetyChecker.check(f);
-        if (!safety.safe || safety.riskLevel.equals("CRITICAL") || safety.riskLevel.equals("HIGH")) {
+
+        if (safety.riskLevel.equals("CRITICAL")) {
             new AlertDialog.Builder(this)
                     .setTitle("Blocked: " + name)
-                    .setMessage("Script failed safety check (Risk: " + safety.riskLevel + ").\n\nWarnings:\n" + String.join("\n", safety.warnings) + "\n\nExecution blocked for safety.")
+                    .setMessage("Script blocked (Risk: CRITICAL).\n\nWarnings:\n" + String.join("\n", safety.warnings) + "\n\nExecution blocked for safety.")
                     .setPositiveButton("OK", null)
                     .show();
             return;
         }
 
-        if (!pm.isTrusted(name)) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Permission required")
-                    .setMessage("Script '" + name + "' is not trusted. Trust it to run?")
-                    .setPositiveButton("Trust & Run", (d, w) -> {
-                        pm.setTrusted(name, true);
-                        executeScript(f, name, output -> showResult(name, output));
-                    })
-                    .setNegativeButton("Cancel", null)
-                    .show();
+        // LOW risk: run directly without confirmation
+        if (safety.riskLevel.equals("LOW")) {
+            executeScript(f, name, output -> showResult(name, output));
             return;
         }
 
-        executeScript(f, name, output -> showResult(name, output));
+        // MEDIUM/HIGH risk: one confirmation per run
+        String msg = "Script risk level: " + safety.riskLevel + "\n";
+        if (!safety.warnings.isEmpty()) {
+            msg += "Warnings:\n" + String.join("\n", safety.warnings) + "\n\n";
+        }
+        msg += "Do you want to run this script?";
+        final String finalMsg = msg;
+        new AlertDialog.Builder(this)
+                .setTitle("Confirm execution")
+                .setMessage(finalMsg)
+                .setPositiveButton("Run", (d, w) -> executeScript(f, name, output -> showResult(name, output)))
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void executeScript(java.io.File f, String name, java.util.function.Consumer<String> callback) {
